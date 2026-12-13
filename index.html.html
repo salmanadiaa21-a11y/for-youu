@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semangatt Sayangg ✨</title>
+
+  <!-- Font Aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05010a;
+      font-family: 'Quicksand', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Canvas tempat ribuan partikel neon digambar */
+    #heartCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Efek cahaya gelap tipis di belakang teks biar tulisan tetap jelas terbaca */
+    .center-overlay {
+      position: fixed;
+      top: 49%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      width: min(74vw, 430px);
+      text-align: center;
+      pointer-events: none;
+      padding: 20px 14px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(8, 2, 16, 0.58) 0%,
+        rgba(8, 2, 16, 0.28) 55%,
+        rgba(8, 2, 16, 0) 80%
+      );
+    }
+
+    .title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.75rem, 5.5vw, 3.2rem);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: clamp(8px, 1.8vw, 14px);
+      text-shadow:
+        0 0 10px rgba(255, 77, 148, 0.9),
+        0 0 24px rgba(255, 45, 117, 0.75),
+        0 0 45px rgba(255, 45, 117, 0.45);
+      opacity: 0;
+      animation: fadeGlow 1.2s ease forwards 1.1s;
+    }
+
+    .message p {
+      font-size: clamp(0.78rem, 2.25vw, 1.12rem);
+      line-height: 1.65;
+      font-weight: 600;
+      color: rgba(255, 240, 246, 0.96);
+      margin-bottom: clamp(4px, 1vw, 8px);
+      text-shadow:
+        0 0 8px rgba(255, 77, 148, 0.55),
+        0 2px 10px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      animation: fadeGlow 1.1s ease forwards;
+    }
+
+    .message p:nth-child(1) { animation-delay: 1.5s; }
+    .message p:nth-child(2) { animation-delay: 1.9s; }
+    .message p:nth-child(3) {
+      animation-delay: 2.3s;
+      color: #ffe8a3;
+      font-weight: 700;
+      text-shadow:
+        0 0 10px rgba(255, 200, 120, 0.85),
+        0 0 22px rgba(255, 77, 148, 0.6),
+        0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .signature {
+      margin-top: clamp(10px, 2vw, 18px);
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.15rem, 3.2vw, 1.75rem);
+      color: #ffb3d1;
+      text-shadow:
+        0 0 10px rgba(255, 77, 148, 0.85),
+        0 0 20px rgba(255, 45, 117, 0.5);
+      opacity: 0;
+      animation: fadeGlow 1.1s ease forwards 2.8s;
+    }
+
+    @keyframes fadeGlow {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+      color: rgba(255, 179, 209, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeGlow 1s ease forwards 3.4s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas Animasi Partikel Love Neon -->
+  <canvas id="heartCanvas"></canvas>
+
+  <!-- ==========================================
+       KATA-KATA (Bisa kamu edit bebas di sini!)
+       ========================================== -->
+  <main class="center-overlay">
+    <h1 class="title">Semangatt Sayangg</h1>
+    <div class="message">
+      <p>Jangan lupa makann</p>
+      <p>Kalau capek, istirahatt dulu yaa sayangkuuu</p>
+      <p>Kamu hebatt, kamu kerenn, kamu pasti bisaa sayangg</p>
+    </div>
+    <p class="signature">~from your princesss, xixi</p>
+  </main>
+
+  <p class="hint">✨ gerakkan kursor atau tap layar yaa ✨</p>
+
+  <script>
+    /* ==========================================
+       PENGATURAN PARTIKEL (Bisa kamu edit!)
+       ========================================== */
+    const CONFIG = {
+      heartParticles: 2800,  // Jumlah partikel love (makin besar makin padat!)
+      starCount: 160,        // Jumlah bintang kecil di background langit gelap
+      neonColors: [
+        [255, 36, 110],      // Neon Hot Pink
+        [255, 92, 168],      // Neon Rose
+        [255, 150, 210],     // Soft Neon Pink
+        [205, 70, 255],      // Neon Magenta / Ungu
+        [255, 225, 240]      // Kilau Putih Pink
+      ]
+    };
+
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height, centerX, centerY, heartScale;
+    let particles = [];
+    let stars = [];
+    let burstParticles = [];
+    let mouse = { x: -9999, y: -9999, active: false };
+    let startTime = performance.now();
+
+    // Bikin sprite titik neon bercahaya (biar ribuan partikel tetap super mulus 60fps)
+    const sprites = CONFIG.neonColors.map(([r, g, b]) => {
+      const sCanvas = document.createElement('canvas');
+      const size = 32;
+      sCanvas.width = size;
+      sCanvas.height = size;
+      const sCtx = sCanvas.getContext('2d');
+      const half = size / 2;
+
+      const grad = sCtx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.22, `rgba(${r}, ${g}, ${b}, 0.95)`);
+      grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.32)`);
+      grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, size, size);
+      return sCanvas;
+    });
+
+    // Rumus matematika bentuk LOVE yang proporsional & aesthetic
+    function getHeartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
+      return { x, y };
+    }
+
+    // Menyesuaikan ukuran LOVE biar SELALU GEDEEE di layar HP maupun Laptop
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      centerX = width / 2;
+      centerY = height / 2 - Math.min(width, height) * 0.02;
+      // Skala gede memenuhi layar
+      heartScale = Math.min(width / 35, height / 34);
+
+      initStars();
+    }
+
+    // Bikin bintang kelap-kelip di background gelap
+    function initStars() {
+      stars = [];
+      for (let i = 0; i < CONFIG.starCount; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() * 1.8 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.025 + 0.008
+        });
+      }
+    }
+
+    // Bikin ribuan partikel pembentuk LOVE RAKSASA
+    function initHeartParticles() {
+      particles = [];
+      for (let i = 0; i < CONFIG.heartParticles; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const base = getHeartPoint(t);
+
+        // Distribusi partikel: padat & terang di garis tepi neon,
+        // sedikit kabut cahaya di dalam & percikan bintang di luar
+        let layerRand = Math.random();
+        let spread;
+        let size;
+        let alpha;
+
+        if (layerRand < 0.62) {
+          // Garis luar neon utama (paling padat & bercahaya)
+          spread = 0.94 + Math.random() * 0.12;
+          size = Math.random() * 6.5 + 3.2;
+          alpha = Math.random() * 0.55 + 0.45;
+        } else if (layerRand < 0.86) {
+          // Cahaya lembut bagian dalam (tengah agak renggang biar tulisan jelas)
+          spread = 0.58 + Math.pow(Math.random(), 0.55) * 0.36;
+          size = Math.random() * 5 + 2.5;
+          alpha = Math.random() * 0.38 + 0.16;
+        } else {
+          // Debu neon / aura melayang di pinggir luar love
+          spread = 1.04 + Math.pow(Math.random(), 1.8) * 0.35;
+          size = Math.random() * 5.5 + 2;
+          alpha = Math.random() * 0.45 + 0.15;
+        }
+
+        const targetBaseX = base.x * spread;
+        const targetBaseY = base.y * spread;
+
+        // Posisi awal acak tersebar di layar (untuk animasi menyatu saat dibuka)
+        const angle = Math.random() * Math.PI * 2;
+        const startDist = Math.max(width, height) * (0.45 + Math.random() * 0.6);
+
+        particles.push({
+          x: centerX + Math.cos(angle) * startDist,
+          y: centerY + Math.sin(angle) * startDist,
+          vx: 0,
+          vy: 0,
+          baseX: targetBaseX,
+          baseY: targetBaseY,
+          size,
+          alpha,
+          sprite: sprites[Math.floor(Math.random() * sprites.length)],
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: Math.random() * 3.5 + 1.5,
+          orbitRadius: Math.random() * 2.4 + 0.4,
+          orbitSpeed: (Math.random() - 0.5) * 2.2,
+          ease: Math.random() * 0.045 + 0.035
+        });
+      }
+    }
+
+    // Ledakan percikan neon saat layar di-tap / klik
+    function spawnNeonBurst(x, y) {
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        // Sebagian meledak membentuk pola love kecil, sebagian acak
+        const heartDir = getHeartPoint(t);
+        const speed = Math.random() * 0.32 + 0.14;
+        burstParticles.push({
+          x,
+          y,
+          vx: heartDir.x * speed + (Math.random() - 0.5) * 1.5,
+          vy: heartDir.y * speed + (Math.random() - 0.5) * 1.5,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.014,
+          size: Math.random() * 10 + 5,
+          sprite: sprites[Math.floor(Math.random() * sprites.length)]
+        });
+      }
+    }
+
+    // Animasi utama 60fps
+    function animate(now) {
+      const elapsed = (now - startTime) * 0.001;
+
+      // Efek jejak cahaya (motion trail) halus di background gelap
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(5, 1, 10, 0.26)';
+      ctx.fillRect(0, 0, width, height);
+
+      // Gambar bintang kelap-kelip di background
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.phase += s.speed;
+        const opacity = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 220, 240, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mode "lighter" bikin partikel yang bertumpuk menyala seperti NEON asli!
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Efek detak jantung (lub-dub)
+      const beatCycle = (elapsed * 1.15) % 1;
+      const pulse1 = Math.exp(-Math.pow((beatCycle - 0.15) / 0.06, 2)) * 0.065;
+      const pulse2 = Math.exp(-Math.pow((beatCycle - 0.30) / 0.07, 2)) * 0.04;
+      const beatScale = heartScale * (1 + pulse1 + pulse2);
+
+      // Update & gambar ribuan partikel love
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        // Gerakan bergetar/melayang lembut biar terasa hidup
+        const floatX = Math.cos(elapsed * p.orbitSpeed + p.phase) * p.orbitRadius;
+        const floatY = Math.sin(elapsed * p.orbitSpeed + p.phase) * p.orbitRadius;
+
+        const tx = centerX + p.baseX * beatScale + floatX;
+        const ty = centerY + p.baseY * beatScale + floatY;
+
+        // Tarik partikel menuju posisi bentuk love
+        p.vx += (tx - p.x) * p.ease;
+        p.vy += (ty - p.y) * p.ease;
+
+        // Interaksi dengan kursor / sentuhan jari (partikel sedikit menyebar indah)
+        if (mouse.active) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const distSq = dx * dx + dy * dy;
+          const radius = 110;
+          if (distSq < radius * radius && distSq > 1) {
+            const dist = Math.sqrt(distSq);
+            const force = (1 - dist / radius) * 3.8;
+            p.vx += (dx / dist) * force;
+            p.vy += (dy / dist) * force;
+          }
+        }
+
+        // Redaman gerak biar halus
+        p.vx *= 0.82;
+        p.vy *= 0.82;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Efek kelap-kelip cahaya neon
+        const twinkle = 0.65 + 0.35 * Math.sin(elapsed * p.twinkleSpeed + p.phase);
+        const drawSize = p.size * (0.9 + pulse1 * 2.5);
+
+        ctx.globalAlpha = p.alpha * twinkle;
+        ctx.drawImage(
+          p.sprite,
+          p.x - drawSize / 2,
+          p.y - drawSize / 2,
+          drawSize,
+          drawSize
+        );
+      }
+
+      // Update & gambar partikel ledakan klik
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.96;
+        b.vy *= 0.96;
+        b.life -= b.decay;
+
+        if (b.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        const drawSize = b.size * b.life;
+        ctx.globalAlpha = b.life;
+        ctx.drawImage(
+          b.sprite,
+          b.x - drawSize / 2,
+          b.y - drawSize / 2,
+          drawSize,
+          drawSize
+        );
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+
+    // Event Mouse & Sentuhan Layar HP
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+
+    window.addEventListener('mouseleave', () => {
+      mouse.active = false;
+    });
+
+    window.addEventListener('click', (e) => {
+      spawnNeonBurst(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      mouse.x = touch.clientX;
+      mouse.y = touch.clientY;
+      mouse.active = true;
+      spawnNeonBurst(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      mouse.x = touch.clientX;
+      mouse.y = touch.clientY;
+      mouse.active = true;
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      mouse.active = false;
+    });
+
+    // Jalankan animasi!
+    resize();
+    initHeartParticles();
+    requestAnimationFrame(animate);
+  </script>
+
+</body>
+</html>
